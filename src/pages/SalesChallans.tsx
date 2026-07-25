@@ -30,8 +30,8 @@ function SalesChallans() {
   const [challans, setChallans] = useState<SalesChallan[]>([]);
 
   const [customerId, setCustomerId] = useState("");
-  const [totalAmount, setTotalAmount] = useState("");
-  const [status, setStatus] = useState("PENDING");
+  const [productId, setProductId] = useState("");
+  const [quantity, setQuantity] = useState("");
 
   const [searchId, setSearchId] = useState("");
   const [tableSearch, setTableSearch] = useState("");
@@ -116,8 +116,8 @@ function SalesChallans() {
 
   const clearForm = () => {
     setCustomerId("");
-    setTotalAmount("");
-    setStatus("PENDING");
+    setProductId("");
+    setQuantity("");
   };
 
   const createChallan = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -130,7 +130,8 @@ function SalesChallans() {
     }
 
     const numericCustomerId = Number(customerId);
-    const numericTotalAmount = Number(totalAmount);
+    const numericProductId = Number(productId);
+    const numericQuantity = Number(quantity);
 
     if (
       Number.isNaN(numericCustomerId) ||
@@ -141,8 +142,21 @@ function SalesChallans() {
       return;
     }
 
-    if (Number.isNaN(numericTotalAmount) || numericTotalAmount <= 0) {
-      showErrorMessage("Enter a valid total amount.");
+    if (
+      Number.isNaN(numericProductId) ||
+      numericProductId <= 0 ||
+      !Number.isInteger(numericProductId)
+    ) {
+      showErrorMessage("Enter a valid product ID.");
+      return;
+    }
+
+    if (
+      Number.isNaN(numericQuantity) ||
+      numericQuantity <= 0 ||
+      !Number.isInteger(numericQuantity)
+    ) {
+      showErrorMessage("Enter a valid quantity.");
       return;
     }
 
@@ -154,8 +168,12 @@ function SalesChallans() {
         SALES_CHALLAN_API,
         {
           customer_id: numericCustomerId,
-          total_amount: numericTotalAmount,
-          status,
+          items: [
+            {
+              product_id: numericProductId,
+              quantity: numericQuantity,
+            },
+          ],
         },
         {
           headers: {
@@ -256,7 +274,7 @@ function SalesChallans() {
         <div className="section-heading">
           <div>
             <h2>Create Sales Challan</h2>
-            <p>Enter customer and payment details below.</p>
+            <p>Enter customer, product, quantity, and payment details below.</p>
           </div>
         </div>
 
@@ -278,34 +296,33 @@ function SalesChallans() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="totalAmount">Total Amount</label>
+              <label htmlFor="productId">Product ID</label>
 
               <input
-                id="totalAmount"
+                id="productId"
                 type="number"
-                value={totalAmount}
-                onChange={(event) => setTotalAmount(event.target.value)}
-                placeholder="Enter total amount"
-                min="0.01"
-                step="0.01"
+                value={productId}
+                onChange={(event) => setProductId(event.target.value)}
+                placeholder="Enter product ID"
+                min="1"
+                step="1"
                 required
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="challanStatus">Status</label>
+              <label htmlFor="quantity">Quantity</label>
 
-              <select
-                id="challanStatus"
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <option value="PENDING">Pending</option>
-
-                <option value="COMPLETED">Completed</option>
-
-                <option value="CANCELLED">Cancelled</option>
-              </select>
+              <input
+                id="quantity"
+                type="number"
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                placeholder="Enter quantity"
+                min="1"
+                step="1"
+                required
+              />
             </div>
           </div>
 
